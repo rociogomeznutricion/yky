@@ -55,12 +55,12 @@
       cuerpo.replaceChildren(el('div', {}, el('h3', {}, t), el('p', {}, p)), el('figure', { class: 'marco' }, el('img', { src: `img/${img}.webp`, alt, loading: 'lazy', width: 1920, height: 1080 })));
     };
     datos.forEach(([n], i) => lista.append(el('button', { type: 'button', role: 'tab', onclick: () => ver(i), onkeydown: (e) => { const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (d) { const k = (i + d + datos.length) % datos.length; ver(k); lista.children[k].focus(); } } }, n)));
-    caja.append(lista, cuerpo); ver(0);
+    caja.replaceChildren(lista, cuerpo); ver(0); // sustituye el texto que lleva el HTML (para buscadores)
   });
   function ponEspecialidad(esp) {
     document.documentElement.dataset.esp = esp;
     document.querySelectorAll('.esp button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.esp === esp));
-    pintaHilo(esp);
+    if (ESPECIALIDADES.length > 1) pintaHilo(esp); // con una sola, el hilo ya va escrito en el HTML
     document.querySelectorAll('.solo').forEach((s) => { s.hidden = s.dataset.para !== esp; });
     const dolor = $('#formDemo select[name=dolor]'); if (dolor) dolor.selectedIndex = 0;
     const r = $(`#formDemo input[type=radio][value^="${esp === 'nutricion' ? 'nutrición' : 'psicología'}"]`); if (r) r.checked = true;
@@ -68,17 +68,14 @@
   }
 
   /* ---------- Vídeos cortos: no se descarga nada hasta pulsar ---------- */
-  const CORTOS = [['datos', '¿Dónde están las historias de tus pacientes?'], ['formularios', 'Tus preguntas, no las de otro'], ['movil', 'Responde en su móvil, solo lo abres tú'], ['nota', 'La nota, cerrada antes de la siguiente sesión'], ['informe', 'El informe que te quita el domingo'], ['huecos', 'Un hueco vacío no se recupera']];
-  $('#cortos').append(...CORTOS.map(([f, t]) => {
-    const caja = el('span', {}, el('img', { src: `video/${f}.jpg`, alt: '', loading: 'lazy', width: 360, height: 640 }));
-    const b = el('button', { class: 'corto', type: 'button', 'aria-label': `Ver el vídeo: ${t}`, onclick: () => {
-      if (b.classList.contains('viendo')) return;
-      document.querySelectorAll('video').forEach((v) => v.pause());
-      b.classList.add('viendo');
-      const v = el('video', { src: `video/${f}.mp4`, controls: '', playsinline: '', poster: `video/${f}.jpg` });
-      caja.replaceChildren(v); v.play().catch(() => {});
-    } }, caja, el('b', {}, t));
-    return b;
+  // Los botones van escritos en index.html (data-video); aquí solo se cambia la imagen por el vídeo al pulsar.
+  document.querySelectorAll('.corto[data-video]').forEach((b) => b.addEventListener('click', () => {
+    if (b.classList.contains('viendo')) return;
+    const f = b.dataset.video;
+    document.querySelectorAll('video').forEach((v) => v.pause());
+    b.classList.add('viendo');
+    const v = el('video', { src: `video/${f}.mp4`, controls: '', playsinline: '', poster: `video/${f}.jpg` });
+    $('span', b).replaceChildren(v); v.play().catch(() => {});
   }));
   $('#cine').addEventListener('play', () => document.querySelectorAll('.corto video').forEach((v) => v.pause()));
 
@@ -160,7 +157,7 @@
     $('#total').replaceChildren(n ? fmt(lista.reduce((s, x) => s + x[1], 0)) : '0 g', ' ', el('small', {}, n === 0 ? 'no hay nadie a la mesa' : n === 1 ? 'en crudo, para 1' : `en crudo, para ${n}`));
     $('#compra').replaceChildren(...lista.map(([a, g]) => el('li', {}, a, el('b', {}, fmt(g)))));
   }
-  pintaMesa();
+  if ($('#platos')) pintaMesa(); // la sección de nutrición no está en la web ahora
 
   /* ---------- Wifi ---------- */
   $('#interruptor').addEventListener('click', (e) => { const w = $('#wifi'); const on = w.dataset.on !== '1'; w.dataset.on = on ? '1' : '0'; e.currentTarget.setAttribute('aria-checked', on); $('em', w).textContent = on ? 'encendido' : 'apagado'; });
