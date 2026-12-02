@@ -168,7 +168,7 @@
   fd.addEventListener('submit', (e) => {
     e.preventDefault();
     const nombre = fd.nombre.value.trim(); $('#errorDemo').hidden = !!nombre; if (!nombre) { fd.nombre.focus(); return; }
-    const txt = `Hola, Rocío. Soy ${nombre} y me gustaría ver una demo de YKY.\nMe dedico a: ${fd.esp.value}\nOrdenador: ${fd.so.value}\nLo que más tiempo me quita: ${fd.dolor.value.toLowerCase()}\nMe viene bien: ${fd.cuando.value.toLowerCase()}`;
+    const txt = `Hola, Rocío. Soy ${nombre} y me gustaría probar YKY.\nMe dedico a: ${fd.esp.value}\nOrdenador: ${fd.so.value}\nLo que más tiempo me quita: ${fd.dolor.value.toLowerCase()}${fd.video.checked ? '\nPrefiero que me lo enseñes antes por videollamada.' : ''}`;
     const url = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(txt)}`;
     if (!window.open(url, '_blank', 'noopener')) { /* con noopener siempre devuelve null */ }
   });
